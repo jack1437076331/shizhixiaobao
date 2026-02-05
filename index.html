@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>儿童识字小报生成器 - 本地版本</title>
+    <style>
+      /* 内联 Tailwind CSS (简化版) */
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+        background: linear-gradient(135deg, #fef3c7 0%, #dbeafe 100%);
+        min-height: 100vh;
+        padding: 2rem 1rem;
+      }
+      .container { max-width: 768px; margin: 0 auto; }
+      .bg-white { background: white; }
+      .rounded-xl { border-radius: 0.75rem; }
+      .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+      .p-6 { padding: 1.5rem; }
+      .mb-6 { margin-bottom: 1.5rem; }
+      .mb-4 { margin-bottom: 1rem; }
+      .mb-2 { margin-bottom: 0.5rem; }
+      .text-lg { font-size: 1.125rem; }
+      .text-sm { font-size: 0.875rem; }
+      .text-xs { font-size: 0.75rem; }
+      .font-semibold { font-weight: 600; }
+      .text-gray-800 { color: #1f2937; }
+      .text-gray-700 { color: #374151; }
+      .text-gray-600 { color: #4b5563; }
+      .text-gray-500 { color: #6b7280; }
+      .text-yellow-800 { color: #92400e; }
+      .text-green-700 { color: #15803d; }
+      .text-yellow-700 { color: #a16207; }
+      .bg-green-100 { background: #dcfce7; }
+      .bg-yellow-100 { background: #fef9c3; }
+      .border { border: 1px solid #d1d5db; }
+      .border-gray-300 { border-color: #d1d5db; }
+      .border-yellow-200 { border-color: #fef08a; }
+      .border-orange-500 { border-color: #f97316; }
+      .w-full { width: 100%; }
+      .px-4 { padding-left: 1rem; padding-right: 1rem; }
+      .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+      .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+      .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+      .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+      .mt-1 { margin-top: 0.25rem; }
+      .mt-2 { margin-top: 0.5rem; }
+      .mt-4 { margin-top: 1rem; }
+      .mt-8 { margin-top: 2rem; }
+      .flex { display: flex; }
+      .flex-1 { flex: 1; }
+      .items-center { align-items: center; }
+      .justify-between { justify-content: space-between; }
+      .justify-center { justify-content: center; }
+      .flex-col { flex-direction: column; }
+      .gap-2 { gap: 0.5rem; }
+      .gap-3 { gap: 0.75rem; }
+      .gap-4 { gap: 1rem; }
+      .text-center { text-align: center; }
+      .rounded-lg { border-radius: 0.5rem; }
+      .rounded-full { border-radius: 9999px; }
+      .transition-colors { transition: all 0.2s; }
+      .transition-all { transition: all 0.3s; }
+      .grid { display: grid; }
+      .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .overflow-hidden { overflow: hidden; }
+      .relative { position: relative; }
+      .absolute { position: absolute; }
+      .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+      .animate-spin { animation: spin 1s linear infinite; }
+      .animate-bounce { animation: bounce 1s infinite; }
+      .w-16 { width: 4rem; }
+      .h-16 { height: 4rem; }
+      .w-48 { width: 12rem; }
+      .h-2 { height: 0.5rem; }
+      .from-amber-400 { --tw-gradient-from: #fbbf24; }
+      .via-orange-400 { --tw-gradient-via: #fb923c; }
+      .to-red-400 { --tw-gradient-to: #f87171; }
+      .from-blue-500 { --tw-gradient-from: #3b82f6; }
+      .to-blue-600 { --tw-gradient-to: #2563eb; }
+      .bg-gradient-to-r { background: linear-gradient(to right, var(--tw-gradient-from), var(--tw-gradient-to)); }
+      .bg-gradient-to-br { background: linear-gradient(to bottom right, var(--tw-gradient-from), var(--tw-gradient-to)); }
+      .from-amber-50 { --tw-gradient-from: #fffbeb; }
+      .to-orange-50 { --tw-gradient-to: #ffedd5; }
+      .from-green-400 { --tw-gradient-from: #4ade80; }
+      .to-emerald-400 { --tw-gradient-to: #34d399; }
+      .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+      .max-w-full { max-width: 100%; }
+      .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05); }
+      .w-2 { width: 0.5rem; }
+      .h-2 { height: 0.5rem; }
+      .hover\:bg-gray-200:hover { background: #e5e7eb; }
+      .hover\:shadow-lg:hover { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+      .hover\:-translate-y-0\.5:hover { transform: translateY(-2px); }
+      .space-y-4 > * + * { margin-top: 1rem; }
+      @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="container">
+        <!-- Header -->
+        <header class="rounded-xl shadow-lg py-6 px-4" style="background: linear-gradient(to right, #fbbf24, #fb923c, #f87171); color: white;">
+          <div class="text-center">
+            <h1 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.5rem;">🎨 儿童识字小报生成器</h1>
+            <p style="font-size: 0.875rem; color: #fef3c7;">
+              输入主题和标题，AI 自动生成精美识字小报
+            </p>
+          </div>
+        </header>
+
+        <!-- API Config -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-800">🔧 API 配置</h2>
+            <div id="config-status" class="text-xs px-3 py-1 rounded-full bg-yellow-100 text-yellow-700">
+              ⚠️ 请配置 API Key
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Nano Banana Pro API Key
+            </label>
+            <input
+              type="password"
+              id="api-key"
+              placeholder="your-image-api-key"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg"
+              style="border-color: #d1d5db; border-radius: 0.5rem; padding: 0.5rem 1rem; width: 100%;"
+            />
+            <p class="text-xs text-gray-500 mt-1">
+              获取 API Key: <a href="https://kie.ai/api-key" target="_blank" rel="noopener noreferrer" style="color: #f97316;">https://kie.ai/api-key</a>
+            </p>
+          </div>
+          <div class="mt-4 p-3" style="background: #fef9c3; border: 1px solid #fef08a; border-radius: 0.5rem;">
+            <p class="text-xs text-yellow-800">
+              ⚠️ API Key 仅存储在您的浏览器本地，不会上传到任何服务器
+            </p>
+          </div>
+        </div>
+
+        <!-- Input Form -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+          <h2 class="text-lg font-semibold text-gray-800 mb-4">📝 输入信息</h2>
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              主题 / 场景 *
+            </label>
+            <input
+              type="text"
+              id="theme-input"
+              placeholder="例如：超市、医院、公园、动物园..."
+              class="w-full px-4 py-3 border border-gray-300 rounded-lg"
+              style="border-color: #d1d5db; border-radius: 0.5rem; padding: 0.75rem 1rem; width: 100%;"
+            />
+            <p class="text-xs text-gray-500 mt-1">
+              描述识字小报的场景主题
+            </p>
+          </div>
+          <div class="mb-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              小报标题 *
+            </label>
+            <input
+              type="text"
+              id="title-input"
+              placeholder="例如：走进超市、快乐医院、美丽的公园..."
+              class="w-full px-4 py-3 border border-gray-300 rounded-lg"
+              style="border-color: #d1d5db; border-radius: 0.5rem; padding: 0.75rem 1rem; width: 100%;"
+            />
+            <p class="text-xs text-gray-500 mt-1">
+              显示在小报顶部的大标题
+            </p>
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <button
+          id="generate-btn"
+          onclick="generate()"
+          class="w-full py-4 rounded-xl"
+          style="background: linear-gradient(to right, #fbbf24, #fb923c, #f87171); color: white; font-size: 1.125rem; font-weight: bold; border: none; cursor: pointer; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);"
+        >
+          ✨ 生成识字小报
+        </button>
+
+        <!-- Status Message -->
+        <div id="status-container" class="mt-4 hidden"></div>
+
+        <!-- Result -->
+        <div id="result-container" class="hidden"></div>
+
+        <!-- Vocabulary List -->
+        <div id="vocabulary-container" class="hidden"></div>
+
+        <!-- Footer -->
+        <footer class="mt-8 text-center text-sm text-gray-600">
+          <p>儿童识字小报生成器 - AI 驱动的教育内容创作工具</p>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      // API Key 管理
+      const getApiKey = () => localStorage.getItem('imageApiKey') || '';
+      const setApiKey = (key) => localStorage.setItem('imageApiKey', key);
+      const updateConfigStatus = () => {
+        const key = getApiKey();
+        const statusEl = document.getElementById('config-status');
+        if (key.trim()) {
+          statusEl.className = 'text-xs px-3 py-1 rounded-full bg-green-100 text-green-700';
+          statusEl.textContent = '✅ 已配置';
+        } else {
+          statusEl.className = 'text-xs px-3 py-1 rounded-full bg-yellow-100 text-yellow-700';
+          statusEl.textContent = '⚠️ 请配置 API Key';
+        }
+      };
+
+      // 初始化 API Key
+      document.getElementById('api-key').value = getApiKey();
+      document.getElementById('api-key').addEventListener('input', (e) => {
+        setApiKey(e.target.value);
+        updateConfigStatus();
+      });
+      updateConfigStatus();
+
+      // 词汇库
+      const VOCABULARY_DATABASE = {
+        超市: [
+          { category: '核心角色与设施', words: [
+            { pinyin: 'shōu yín yuán', chinese: '收银员' },
+            { pinyin: 'gù kè', chinese: '顾客' },
+            { pinyin: 'huò jià', chinese: '货架' },
+            { pinyin: 'cāo zuò tái', chinese: '操作台' }
+          ]},
+          { category: '常见物品/工具', words: [
+            { pinyin: 'píng guǒ', chinese: '苹果' },
+            { pinyin: 'niú nǎi', chinese: '牛奶' },
+            { pinyin: 'miàn bāo', chinese: '面包' },
+            { pinyin: 'jú zǐ', chinese: '橘子' },
+            { pinyin: 'xiāng chún', chinese: '香肠' },
+            { pinyin: 'shuǐ', chinese: '水' },
+            { pinyin: 'tuī chē', chinese: '推车' },
+            { pinyin: 'shuō míng shū', chinese: '说明书' }
+          ]},
+          { category: '环境与装饰', words: [
+            { pinyin: 'rù kǒu', chinese: '入口' },
+            { pinyin: 'chū kǒu', chinese: '出口' },
+            { pinyin: 'biāo pái', chinese: '标牌' },
+            { pinyin: 'dēng guāng', chinese: '灯光' },
+            { pinyin: 'di bǎn', chinese: '地板' }
+          ]}
+        ],
+        医院: [
+          { category: '核心角色与设施', words: [
+            { pinyin: 'yī shēng', chinese: '医生' },
+            { pinyin: 'hù shì', chinese: '护士' },
+            { pinyin: 'bìng rén', chinese: '病人' },
+            { pinyin: 'zhěn chuáng', chinese: '病床' }
+          ]},
+          { category: '常见物品/工具', words: [
+            { pinyin: 'yào wù', chinese: '药物' },
+            { pinyin: 'zhēn tǒu', chinese: '针头' },
+            { pinyin: 'wén jù hé', chinese: '文具盒' },
+            { pinyin: 'yào pǐn', chinese: '药品' },
+            { pinyin: 'shù jiù', chinese: '手术' },
+            { pinyin: 'bào gào', chinese: '报告' },
+            { pinyin: 'tǐ wēn jì', chinese: '体温计' },
+            { pinyin: 'xì zhuāng pǐn', chinese: '洗用品' }
+          ]},
+          { category: '环境与装饰', words: [
+            { pinyin: 'dà tīng', chinese: '大厅' },
+            { pinyin: 'hòu shì', chinese: '候室' },
+            { pinyin: ' mén páng', chinese: '门牌' },
+            { pinyin: 'zào guāng', chinese: '照明' },
+            { pinyin: 'qiáng biàn', chinese: '墙边' }
+          ]}
+        ],
+        公园: [
+          { category: '核心角色与设施', words: [
+            { pinyin: 'yóu kè', chinese: '游客' },
+            { pinyin: 'xiǎo péng yǒu', chinese: '小朋友' },
+            { pinyin: 'gōng yuán rén yuán', chinese: '公园人员' },
+            { pinyin: 'lǎo rén', chinese: '老人' }
+          ]},
+          { category: '常见物品/工具', words: [
+            { pinyin: 'huā duǒ', chinese: '花朵' },
+            { pinyin: 'mù tóu', chinese: '木头' },
+            { pinyin: 'huán píng', chinese: '环评' },
+            { pinyin: 'chí táng', chinese: '池塘' },
+            { pinyin: 'dāng gàn', chinese: '栏杆' },
+            { pinyin: 'huā tán', chinese: '花坛' },
+            { pinyin: 'zuò yí zǐ', chinese: '座椅' },
+            { pinyin: 'qiú', chinese: '球' }
+          ]},
+          { category: '环境与装饰', words: [
+            { pinyin: 'lù shù', chinese: '绿树' },
+            { pinyin: 'cháo tiān', chinese: '朝天' },
+            { pinyin: 'dào lù', chinese: '道路' },
+            { pinyin: 'tiān kōng', chinese: '天空' },
+            { pinyin: 'cǎo píng', chinese: '草坪' }
+          ]}
+        ],
+        动物园: [
+          { category: '核心角色与设施', words: [
+            { pinyin: 'dòng wù yuán', chinese: '动物园' },
+            { pinyin: 'guǎn lǐ yuán', chinese: '管理员' },
+            { pinyin: 'yóu lǎn zhě', chinese: '游览者' },
+            { pinyin: 'guān guān zhōng', chinese: '观众' }
+          ]},
+          { category: '常见物品/工具', words: [
+            { pinyin: 'zhú lán', chinese: '竹篮' },
+            { pinyin: 'mù mén', chinese: '木门' },
+            { pinyin: 'fàng dì', chinese: '放地' },
+            { pinyin: 'yǎn jìng', chinese: '眼镜' },
+            { pinyin: 'shí wù', chinese: '食物' },
+            { pinyin: 'shuǐ guǎn', chinese: '水管' },
+            { pinyin: 'píng tái', chinese: '平台' },
+            { pinyin: 'wǎn jù', chinese: '玩具' }
+          ]},
+          { category: '环境与装饰', words: [
+            { pinyin: 'wū zì', chinese: '屋子' },
+            { pinyin: 'gāng tiě', chinese: '钢铁' },
+            { pinyin: 'píng dī', chinese: '平地' },
+            { pinyin: 'wéi lán', chinese: '围栏' },
+            { pinyin: 'zhàn pái', chinese: '站牌' }
+          ]}
+        ],
+        学校: [
+          { category: '核心角色与设施', words: [
+            { pinyin: 'lǎo shī', chinese: '老师' },
+            { pinyin: 'xué shēng', chinese: '学生' },
+            { pinyin: 'xiào zhǎng', chinese: '校长' },
+            { pinyin: 'tóng xué', chinese: '同学' }
+          ]},
+          { category: '常见物品/工具', words: [
+            { pinyin: 'shū běn', chinese: '书本' },
+            { pinyin: 'bǐ', chinese: '笔' },
+            { pinyin: 'zhǐ', chinese: '纸' },
+            { pinyin: 'xiàng pí', chinese: '橡皮' },
+            { pinyin: 'wén jù', chinese: '文具' },
+            { pinyin: 'jiào shī', chinese: '教室' },
+            { pinyin: 'chǐ zi', chinese: '尺子' },
+            { pinyin: 'yùn dòng pǐn', chinese: '运动品' }
+          ]},
+          { category: '环境与装饰', words: [
+            { pinyin: 'hēi bǎn', chinese: '黑板' },
+            { pinyin: 'cháng táng', chinese: '长廊' },
+            { pinyin: 'jiào shì', chinese: '教室' },
+            { pinyin: 'cǎo chǎng', chinese: '操场' },
+            { pinyin: 'xué tīng', chinese: '学庭' }
+          ]}
+        ],
+        厨房: [
+          { category: '核心角色与设施', words: [
+            { pinyin: 'mā ma', chinese: '妈妈' },
+            { pinyin: 'bà ba', chinese: '爸爸' },
+            { pinyin: 'chú shī', chinese: '厨师' },
+            { pinyin: 'zhǔ rén', chinese: '主人' }
+          ]},
+          { category: '常见物品/工具', words: [
+            { pinyin: 'cài dāo', chinese: '菜刀' },
+            { pinyin: 'guō', chinese: '锅' },
+            { pinyin: 'pán zi', chinese: '盘子' },
+            { pinyin: 'wǎn', chinese: '碗' },
+            { pinyin: 'shuǐ', chinese: '水' },
+            { pinyin: 'yóu', chinese: '油' },
+            { pinyin: 'zhà jiàng', chinese: '酱油' },
+            { pinyin: 'xiāng lào', chinese: '香料' }
+          ]},
+          { category: '环境与装饰', words: [
+            { pinyin: 'chú guì', chinese: '橱柜' },
+            { pinyin: 'dàn shuǐ', chinese: '担水' },
+            { pinyin: 'lù shuǐ', chinese: '炉水' },
+            { pinyin: 'qiáng bi', chinese: '墙壁' },
+            { pinyin: 'chuāng hù', chinese: '窗户' }
+          ]}
+        ]
+      };
+
+      // 获取词汇
+      const getVocabulary = (theme) => {
+        for (const key in VOCABULARY_DATABASE) {
+          if (key.includes(theme) || theme.includes(key)) {
+            return VOCABULARY_DATABASE[key];
+          }
+        }
+        return VOCABULARY_DATABASE.超市;
+      };
+
+      // 构建提示词
+      const buildPrompt = (theme, title) => {
+        const vocabulary = getVocabulary(theme);
+        const vocabText = vocabulary.map(cat => {
+          const words = cat.words.map(w => `${w.pinyin} ${w.chinese}`).join(', ');
+          return `**${cat.category}：**\n${words}`;
+        }).join('\n\n');
+
+        return `请生成一张儿童识字小报《${theme}》，竖版 A4，学习小报版式，适合 5–9 岁孩子 认字与看图识物。
+
+# 一、小报标题区（顶部）
+
+**顶部居中大标题**：《${title}》
+* **风格**：十字小报 / 儿童学习报感
+* **文本要求**：大字、醒目、卡通手写体、彩色描边
+* **装饰**：周围添加与 ${theme} 相关的贴纸风装饰，颜色鲜艳
+
+# 二、小报主体（中间主画面）
+
+画面中心是一幅 **卡通插画风的「${theme}」场景**：
+* **整体气氛**：明亮、温暖、积极
+* **构图**：物体边界清晰，方便对应文字，不要过于拥挤。
+
+**场景分区与核心内容**
+1.  **核心区域 A（主要对象）**：表现 ${theme} 的核心活动。
+2.  **核心区域 B（配套设施）**：展示相关的工具或物品。
+3.  **核心区域 C（环境背景）**：体现环境特征（如墙面、指示牌等）。
+
+**主题人物**
+* **角色**：1 位可爱卡通人物（职业/身份：与 ${theme} 匹配）。
+* **动作**：正在进行与场景相关的自然互动。
+
+# 三、必画物体与识字清单
+
+**请务必在画面中清晰绘制以下物体，并为其预留贴标签的位置：**
+
+${vocabText}
+
+*(注意：画面中的物体数量不限于此，但以上列表必须作为重点描绘对象)*
+
+# 四、识字标注规则
+
+对上述清单中的物体，贴上中文识字标签：
+* **格式**：两行制（第一行拼音带声调，第二行简体汉字）。
+* **样式**：彩色小贴纸风格，白底黑字或深色字，清晰可读。
+* **排版**：标签靠近对应的物体，不遮挡主体。
+
+# 五、画风参数
+* **风格**：儿童绘本风 + 识字小报风
+* **色彩**：高饱和、明快、温暖
+* **质量**：8k resolution, high detail, vector illustration style, clean lines.`;
+      };
+
+      // 显示加载状态
+      const showLoading = (status, attempts = 0) => {
+        const container = document.getElementById('status-container');
+        container.classList.remove('hidden');
+        let message = '处理中...';
+        let progress = '';
+
+        if (status === 'generating-prompt') message = '正在生成提示词...';
+        if (status === 'creating-task') message = '正在创建图片生成任务...';
+        if (status === 'polling') {
+          message = '正在生成识字小报，请稍候...';
+          progress = `<p class="text-sm text-gray-500 mt-2">已等待 ${attempts * 3} 秒...</p>`;
+        }
+
+        container.innerHTML = `
+          <div class="bg-white rounded-xl shadow-md p-8 mb-6 text-center">
+            <div class="flex flex-col items-center justify-center">
+              <div class="relative" style="width: 4rem; height: 4rem;">
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span style="font-size: 1.5rem;">🎨</span>
+                </div>
+                <div style="width: 4rem; height: 4rem; border: 4px solid #fed7aa; border-top-color: #fbbf24; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+              </div>
+              <p class="text-lg text-gray-700 mt-4">${message}</p>
+              ${progress}
+              <div class="flex gap-1 mt-4 justify-center">
+                <span style="width: 0.5rem; height: 0.5rem; background: #fbbf24; border-radius: 50%; animation: bounce 1s infinite;"></span>
+                <span style="width: 0.5rem; height: 0.5rem; background: #fbbf24; border-radius: 50%; animation: bounce 1s infinite; animation-delay: 0.2s;"></span>
+                <span style="width: 0.5rem; height: 0.5rem; background: #fbbf24; border-radius: 50%; animation: bounce 1s infinite; animation-delay: 0.4s;"></span>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      // 显示错误
+      const showError = (error) => {
+        const container = document.getElementById('status-container');
+        container.classList.remove('hidden');
+        container.innerHTML = `
+          <div style="background: #fef2f2; border: 2px solid #fecaca; border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1.5rem;">
+            <div class="flex items-start gap-4">
+              <div style="font-size: 1.5rem; flex-shrink: 0;">⚠️</div>
+              <div style="flex: 1;">
+                <h3 class="text-lg text-gray-800" style="color: #991b1b; margin-bottom: 0.5rem;">生成失败</h3>
+                <p class="text-gray-700" style="color: #b91c1c;">${error}</p>
+                <button onclick="generate()" class="px-4 py-2 rounded-lg mt-4" style="background: #ef4444; color: white; border: none; cursor: pointer; border-radius: 0.5rem; padding: 0.5rem 1rem;">
+                  重试
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      // 显示结果
+      const showResult = (imageUrl) => {
+        const container = document.getElementById('result-container');
+        container.classList.remove('hidden');
+        container.innerHTML = `
+          <div class="bg-white rounded-xl shadow-md overflow-hidden mb-6">
+            <div style="background: linear-gradient(to right, #4ade80, #34d399); color: white; padding: 1rem 1.5rem;">
+              <div class="flex items-center gap-2">
+                <span style="font-size: 1.5rem;">✨</span>
+                <h2 class="text-lg font-semibold">生成成功！点击图片可右键保存</h2>
+              </div>
+            </div>
+            <div style="padding: 1.5rem;">
+              <div class="flex justify-center mb-4">
+                <img
+                  src="${imageUrl}"
+                  alt="生成的识字小报"
+                  style="max-width: 400px; width: 100%; border-radius: 0.5rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);"
+                />
+              </div>
+              <div class="flex gap-3 justify-center">
+                <button onclick="downloadImage('${imageUrl}')" class="flex items-center gap-2 px-6 py-3 rounded-lg" style="background: linear-gradient(to right, #3b82f6, #2563eb); color: white; border: none; cursor: pointer; border-radius: 0.5rem; padding: 0.75rem 1.5rem;">
+                  <span>🔗</span>
+                  <span>打开图片（可右键保存）</span>
+                </button>
+                <button onclick="regenerate()" class="flex items-center gap-2 px-6 py-3 rounded-lg" style="background: linear-gradient(to right, #fbbf24, #fb923c); color: white; border: none; cursor: pointer; border-radius: 0.5rem; padding: 0.75rem 1.5rem;">
+                  <span>🔄</span>
+                  <span>重新生成</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      // 显示词汇列表
+      const showVocabulary = (theme) => {
+        const container = document.getElementById('vocabulary-container');
+        container.classList.remove('hidden');
+        const vocabulary = getVocabulary(theme);
+        container.innerHTML = `
+          <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-800 mb-4">📚 生成的词汇表</h2>
+            <div class="space-y-4">
+              ${vocabulary.map(cat => `
+                <div>
+                  <h3 class="text-sm font-medium mb-2" style="color: #d97706;">${cat.category}</h3>
+                  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                    ${cat.words.map(word => `
+                      <div style="background: linear-gradient(to bottom right, #fffbeb, #ffedd5); border: 1px solid #fed7aa; border-radius: 0.5rem; padding: 0.75rem; text-align: center;">
+                        <p class="text-xs text-gray-600">${word.pinyin}</p>
+                        <p class="text-lg font-bold text-gray-800">${word.chinese}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      };
+
+      // 下载图片（在新窗口打开，可右键保存）
+      const downloadImage = (url) => {
+        try {
+          window.open(url, '_blank');
+        } catch (error) {
+          alert('打开失败，请右键图片另存为');
+        }
+      };
+
+      // 重新生成
+      const regenerate = () => {
+        document.getElementById('result-container').classList.add('hidden');
+        document.getElementById('vocabulary-container').classList.add('hidden');
+        generate();
+      };
+
+      // 创建任务
+      const createTask = async (apiKey, prompt) => {
+        const response = await fetch('https://api.kie.ai/api/v1/jobs/createTask', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${apiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: 'nano-banana-pro',
+            input: {
+              prompt: prompt,
+              image_input: [],
+              aspect_ratio: '3:4',
+              resolution: '2K',
+              output_format: 'png'
+            }
+          })
+        });
+
+        const data = await response.json();
+        if (data.code === 200) {
+          return data.data.taskId;
+        } else {
+          throw new Error(data.msg || 'Unknown error');
+        }
+      };
+
+      // 查询任务状态
+      const queryTask = async (apiKey, taskId) => {
+        const response = await fetch(`https://api.kie.ai/api/v1/jobs/recordInfo?taskId=${taskId}`, {
+          headers: {
+            'Authorization': `Bearer ${apiKey}`
+          }
+        });
+
+        const data = await response.json();
+        if (data.code === 200) {
+          const resultData = data.data;
+          if (resultData.state === 'success' && resultData.resultJson) {
+            const parsedResult = JSON.parse(resultData.resultJson);
+            return { state: 'success', resultUrls: parsedResult.resultUrls || [] };
+          }
+          return { state: resultData.state, failMsg: resultData.failMsg };
+        }
+        throw new Error('Failed to query task');
+      };
+
+      // 主生成函数
+      async function generate() {
+        const theme = document.getElementById('theme-input').value.trim();
+        const title = document.getElementById('title-input').value.trim();
+        const apiKey = getApiKey();
+
+        if (!theme || !title) {
+          showError('请填写主题和标题');
+          return;
+        }
+
+        if (!apiKey) {
+          showError('请配置Nano Banana Pro API Key');
+          return;
+        }
+
+        // 隐藏之前的结果
+        document.getElementById('result-container').classList.add('hidden');
+        document.getElementById('vocabulary-container').classList.add('hidden');
+
+        // 显示词汇列表
+        showVocabulary(theme);
+
+        // 构建提示词
+        const prompt = buildPrompt(theme, title);
+
+        try {
+          showLoading('generating-prompt');
+
+          // 创建任务
+          const taskId = await createTask(apiKey, prompt);
+
+          showLoading('polling');
+
+          // 轮询任务状态
+          let attempts = 0;
+          const maxAttempts = 60;
+
+          const poll = async () => {
+            attempts++;
+            try {
+              const result = await queryTask(apiKey, taskId);
+
+              if (result.state === 'success') {
+                if (result.resultUrls && result.resultUrls.length > 0) {
+                  document.getElementById('status-container').classList.add('hidden');
+                  showResult(result.resultUrls[0]);
+                } else {
+                  showError('任务已完成但未返回图片');
+                }
+                return;
+              }
+
+              if (result.state === 'fail') {
+                showError(`图片生成失败: ${result.failMsg || '未知错误'}`);
+                return;
+              }
+
+              if (attempts >= maxAttempts) {
+                showError('生成超时，请稍后重试');
+                return;
+              }
+
+              showLoading('polling', attempts);
+              setTimeout(poll, 3000);
+
+            } catch (error) {
+              showError(`查询任务状态失败: ${error.message}`);
+            }
+          };
+
+          poll();
+
+        } catch (error) {
+          console.error('Generation failed:', error);
+          showError(`生成失败: ${error.message}`);
+        }
+      }
+
+      // 绑定回车键
+      document.getElementById('theme-input').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') generate();
+      });
+      document.getElementById('title-input').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') generate();
+      });
+    </script>
+  </body>
+</html>
